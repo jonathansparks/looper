@@ -38,6 +38,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
   - later loops: nearest allowed multiple of the master, default {0.5, 1, 2, 3, 4}.
   - Each loop keeps its own length and anchor, so future policies (phasing, offsets) fit without restructuring. "Resync all loops on wheel" is a stubbed setting.
 - The wheel is never delayed. Rounded down: recording closes immediately and late notes wrap to the loop start. Rounded up: recording stays open until the rounded loop end, then closes and plays from the top.
+  - Late wheel (rounded down): playback continues from the wheel position. Loop notes between the loop end and the wheel are *not* fired late on that first pass (no flam); only what was played live is heard there. Decided; keep it.
 - After the first loop, arm (record start) and loop on/off are quantized to the next master-cycle restart. A re-enabled loop resumes in phase with its own position.
 - Pre-roll grace: notes played up to 1/32 note (setting) before any record start land on tick 0.
 - While a slot is armed or recording, pads play and record on that slot's channel; the sound button still changes the selection, which takes effect for pads after the recording closes.
