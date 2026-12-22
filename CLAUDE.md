@@ -1,0 +1,56 @@
+# Looping Instrument
+
+Rebuild of a 10-year-old MIDI looping instrument. Originally Arduino Leonardo (fake USB keyboard) -> Max/MSP -> Ableton Live, with NeoPixel feedback. New version removes the laptop.
+
+The developer (Jonathan) is experienced with Arduino, fabrication and electronics but new to Claude Code. Explain what you are doing and why when you install tools, change project structure, or run unfamiliar commands. Keep changes small and reviewable.
+
+## How the instrument works
+
+- **Sound tower** (8 segments): one button cycles through 8 sounds. The selected segment lights in that sound's color.
+- **Octagon** (8 segments, one button under each): plays one of 8 notes in the selected sound. The segment lights in the sound's color for the duration of the note.
+- **Record button** (behind the middle circle): arms recording of the octagon performance.
+- **Middle wheel**: rotating it trips a limit switch, which stops recording and starts playback of the new loop along with all other loops.
+- **Loop tower** (8 segments): each segment flashes in the color of its loop's sound, in time with that loop's notes.
+- **8 loop toggle buttons** (behind the loop tower): turn each recorded loop on or off.
+- Record and launch are quantized: the player presses anytime and the action happens at the next loop boundary. Armed/waiting states blink so the player knows the press registered.
+- Planned feature: **New song**. Switch to a fresh set of 8 sounds and empty loops instantly, saving the current song.
+
+## Architecture (decided)
+
+- **Loops are stored as MIDI note events, never audio.**
+- **Teensy 4.1 is the instrument brain**: reads all buttons and the limit switch, runs the master clock, quantized arm/record/launch state machine, 8 loop tracks, song save/load to SD, and drives the NeoPixels.
+  - Presents as composite USB device: MIDI (notes out, one channel per loop/sound, channels 1-8) + Serial (state for the UI, commands from the UI).
+  - NeoPixels via WS2812Serial or OctoWS2811 (non-blocking). Do not use FastLED or Adafruit_NeoPixel: they block interrupts and break timing.
+  - 74AHCT125 level shifter on LED data lines.
+  - Optional 5-pin DIN MIDI out for external synths (secondary; too slow for all 8 loops at once).
+- **Sound module + touchscreen UI** (later stage): Raspberry Pi 5 receiving USB MIDI, running a synth (candidates: FluidSynth, sfizz, Surge XT), plus a local web UI in kiosk mode. During development the Windows laptop plays this role (Surge XT standalone or Ableton).
+- The instrument must remain usable as a class-compliant MIDI controller/looper with any computer running Ableton.
+
+## Code structure rules
+
+- The looper logic (clock, state machine, tracks, quantization, song model) lives in a **hardware-independent C++ library** with no Arduino/Teensy includes. It must compile and run unit tests on the Windows laptop (PlatformIO `native` environment).
+- Hardware layers (buttons, LEDs, USB MIDI, SD) are thin adapters around the core.
+- Timing: the core takes time as an input (ticks/microseconds) rather than reading a clock itself, so tests can simulate time.
+
+## Development environment
+
+- Windows (Lenovo Legion laptop), VS Code + PlatformIO, Git for Windows.
+- Ask before installing system-wide software. Explain each install.
+- Commit to git after each working milestone with a clear message.
+
+## Milestones
+
+1. Repo + PlatformIO project (Teensy 4.1 env + native test env). Looper core with unit tests: clock, 8 tracks, quantized record/play, loop on/off, note storage.
+2. Desktop simulator on Windows: keyboard keys stand in for buttons, on-screen LED display, MIDI out to a virtual port so a synth on the laptop plays it.
+3. Teensy firmware: buttons + limit switch + USB MIDI out. Test against Surge XT or Ableton on the laptop.
+4. NeoPixel layer: sound tower, octagon, loop tower, blink states.
+5. Song save/load on SD and the New Song function.
+6. Raspberry Pi 5 sound module + touchscreen web UI.
+7. Power: UPS on the Pi side, read-only filesystem.
+
+## Open details (fill in)
+
+- NeoPixel count per segment and total:
+- Pin assignments:
+- Default tempo / loop length (bars), and whether loop length is fixed or set by the first loop:
+- Sound and color assignments for the 8 sounds:

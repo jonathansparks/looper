@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pio *)",
+      "Bash(git *)",
+      "Bash(g++ *)",
+      "PowerShell(pio *)",
+      "PowerShell(git *)",
+      "PowerShell(g++ *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)"
+    ]
+  }
+}

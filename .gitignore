@@ -1,0 +1,9 @@
+# PlatformIO build output and downloaded packages
+.pio/
+
+# VS Code: keep only the recommended-extensions list
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code: personal (per-machine) settings stay local; .claude/settings.json is shared
+.claude/settings.local.json
