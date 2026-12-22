@@ -12,7 +12,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 - **Middle wheel**: rotating it trips a limit switch, which stops recording and starts playback of the new loop along with all other loops.
 - **Loop tower** (8 segments): each segment flashes in the color of its loop's sound, in time with that loop's notes.
 - **8 loop toggle buttons** (behind the loop tower): turn each recorded loop on or off.
-- Record and launch are quantized: the player presses anytime and the action happens at the next loop boundary. Armed/waiting states blink so the player knows the press registered.
+- Record and loop on/off are quantized: the player presses anytime and the action happens at the next loop boundary. The wheel acts immediately; the new loop's length is fitted retroactively (see Looping rules). Armed/waiting states blink so the player knows the press registered.
 - Planned feature: **New song**. Switch to a fresh set of 8 sounds and empty loops instantly, saving the current song.
 
 ## Architecture (decided)
@@ -24,7 +24,23 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
   - 74AHCT125 level shifter on LED data lines.
   - Optional 5-pin DIN MIDI out for external synths (secondary; too slow for all 8 loops at once).
 - **Sound module + touchscreen UI** (later stage): Raspberry Pi 5 receiving USB MIDI, running a synth (candidates: FluidSynth, sfizz, Surge XT), plus a local web UI in kiosk mode. During development the Windows laptop plays this role (Surge XT standalone or Ableton).
+  - Audio needs a **4-output USB audio interface**: outputs 1-2 = mix + click to the performer (headphones/in-ear), outputs 3-4 = mix without click to the house.
+  - The metronome is plain MIDI from the Teensy on its own channel (default 10); the Pi routes it to the performer outputs only.
+- **Song settings** (tempo, time signature, metronome, loop-length policy) are per-song runtime values (`SongSettings`), edited on the Pi touchscreen and sent to the Teensy over USB serial. Changing them never requires reflashing. They are saved with the song (milestone 5).
 - The instrument must remain usable as a class-compliant MIDI controller/looper with any computer running Ableton.
+
+## Looping rules (decided, implemented in `lib/looper_core`)
+
+- Sound *n* records into loop slot *n* on MIDI channel *n* (1-8). Re-recording a slot replaces it.
+- First loop: record press starts the transport and a count-in (default 1 bar of click); recording starts on the following downbeat.
+- Loop length is decided **retroactively at the wheel** by one function, `computeLoopLength()` (`LengthPolicy.cpp`):
+  - first loop: nearest whole bar to the wheel time; it becomes the master cycle.
+  - later loops: nearest allowed multiple of the master, default {0.5, 1, 2, 3, 4}.
+  - Each loop keeps its own length and anchor, so future policies (phasing, offsets) fit without restructuring. "Resync all loops on wheel" is a stubbed setting.
+- The wheel is never delayed. Rounded down: recording closes immediately and late notes wrap to the loop start. Rounded up: recording stays open until the rounded loop end, then closes and plays from the top.
+- After the first loop, arm (record start) and loop on/off are quantized to the next master-cycle restart. A re-enabled loop resumes in phase with its own position.
+- Pre-roll grace: notes played up to 1/32 note (setting) before any record start land on tick 0.
+- While a slot is armed or recording, pads play and record on that slot's channel; the sound button still changes the selection, which takes effect for pads after the recording closes.
 
 ## Code structure rules
 
@@ -44,7 +60,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 2. Desktop simulator on Windows: keyboard keys stand in for buttons, on-screen LED display, MIDI out to a virtual port so a synth on the laptop plays it.
 3. Teensy firmware: buttons + limit switch + USB MIDI out. Test against Surge XT or Ableton on the laptop.
 4. NeoPixel layer: sound tower, octagon, loop tower, blink states.
-5. Song save/load on SD and the New Song function.
+5. Song save/load on SD and the New Song function. Also: a **"stop all / end piece"** control, and **"clear loop"** (empty a slot without re-recording it).
 6. Raspberry Pi 5 sound module + touchscreen web UI.
 7. Power: UPS on the Pi side, read-only filesystem.
 
@@ -52,5 +68,5 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 - NeoPixel count per segment and total:
 - Pin assignments:
-- Default tempo / loop length (bars), and whether loop length is fixed or set by the first loop:
+- Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
 - Sound and color assignments for the 8 sounds:
