@@ -23,7 +23,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
   - NeoPixels via WS2812Serial or OctoWS2811 (non-blocking). Do not use FastLED or Adafruit_NeoPixel: they block interrupts and break timing.
   - 74AHCT125 level shifter on LED data lines.
   - Optional 5-pin DIN MIDI out for external synths (secondary; too slow for all 8 loops at once).
-- **Sound module + touchscreen UI** (later stage): Raspberry Pi 5 receiving USB MIDI, running a synth (candidates: FluidSynth, sfizz, Surge XT), plus a local web UI in kiosk mode. During development the Windows laptop plays this role (Surge XT standalone or Ableton).
+- **Sound module + touchscreen UI** (later stage): Raspberry Pi 5 receiving USB MIDI, running a synth (candidates: FluidSynth, sfizz, Surge XT), plus a local web UI in kiosk mode. During development the Windows laptop plays this role: FluidSynth + a GM SoundFont, fed through the LoopBe1 virtual MIDI port (Surge XT plays only one patch for all channels).
   - Audio needs a **4-output USB audio interface**: outputs 1-2 = mix + click to the performer (headphones/in-ear), outputs 3-4 = mix without click to the house.
   - The metronome is plain MIDI from the Teensy on its own channel (default 10); the Pi routes it to the performer outputs only.
 - **Song settings** (tempo, time signature, metronome, loop-length policy) are per-song runtime values (`SongSettings`), edited on the Pi touchscreen and sent to the Teensy over USB serial. Changing them never requires reflashing. They are saved with the song (milestone 5).
@@ -79,4 +79,4 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 - NeoPixel count per segment and total:
 - Pin assignments:
 - Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
-- Sound and color assignments for the 8 sounds:
+- Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors).

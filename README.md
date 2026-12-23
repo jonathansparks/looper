@@ -10,6 +10,8 @@ See `CLAUDE.md` for the design and milestones.
 | `lib/looper_core/` | Hardware-independent looper core (no Arduino includes): clock, tracks, length policy, metronome, state machine |
 | `src/teensy/` | Teensy 4.1 firmware (thin adapters only) |
 | `src/sim/` | Windows desktop simulator |
+| `scripts/start-synth.ps1` | Starts FluidSynth as the simulator's synth |
+| `soundfonts/` | SoundFont for FluidSynth (not in git) |
 | `test/` | Unit tests (Unity), run on the PC; `test/support/` holds shared test helpers |
 
 ## Tools
@@ -26,4 +28,35 @@ pio run -e teensy41                # build the Teensy firmware
 pio run -e teensy41 -t upload      # build and flash (Teensy connected)
 ```
 
-In VS Code, the PlatformIO sidebar has the same actions under *native* and *teensy41*.
+## Simulator
+
+One-time setup:
+
+- [LoopBe1](https://www.nerds.de/en/loopbe1.html) virtual MIDI port (free for personal, non-commercial use)
+- `pacman -S mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-fluidsynth` in MSYS2
+- A General MIDI `.sf2` file in `soundfonts/`, e.g. `GeneralUser-GS.sf2` from [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS)
+
+Run, in two terminals:
+
+```sh
+powershell -ExecutionPolicy Bypass -File scripts/start-synth.ps1   # synth; type quit to stop
+pio run -e sim                                                     # build
+.pio/build/sim/program.exe                                         # play
+```
+
+| Key | Action |
+|---|---|
+| `A S D F G H J K` | octagon pads 1-8 |
+| `Tab` | sound button |
+| `Space` | record button |
+| `Enter` | wheel |
+| `1`-`8` | loop toggles |
+| `F2` | dim glow between loop notes (experiment) |
+| `F5` | new song (erases all loops) |
+| `F12` | save a picture of the window |
+| `Esc` | quit |
+
+`--log` prints every MIDI event with its timing; `--play <file>` replays timed keys; `--help` lists all options.
+If the sound stops for good, check the LoopBe1 tray icon: it mutes itself when it detects a MIDI feedback loop.
+
+In VS Code, the PlatformIO sidebar has the same actions under *native*, *sim* and *teensy41*.
