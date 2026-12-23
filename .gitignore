@@ -7,3 +7,6 @@
 
 # Claude Code: personal (per-machine) settings stay local; .claude/settings.json is shared
 .claude/settings.local.json
+
+# SoundFonts for the simulator synth (large; see README)
+soundfonts/
