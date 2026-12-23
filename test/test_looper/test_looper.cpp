@@ -395,7 +395,49 @@ static void test_blink_and_flash() {
   TEST_ASSERT_FALSE(idle.lp.blinkPhase());
 }
 
+static void test_recording_closing_only_when_rounded_up() {
+  Rig up;
+  up.record(0);
+  up.go(R0 + 10);
+  TEST_ASSERT_FALSE(up.lp.recordingClosing());
+  up.wheel(R0 + BAR - 50);  // early wheel: stays open to the bar line
+  TEST_ASSERT_TRUE(up.lp.recordingClosing());
+  up.go(R0 + BAR - 1);
+  TEST_ASSERT_TRUE(up.lp.recordingClosing());
+  up.go(R0 + BAR);
+  TEST_ASSERT_FALSE(up.lp.recordingClosing());
+
+  Rig down;
+  down.record(0);
+  down.wheel(R0 + BAR + 50);  // late wheel: closes immediately
+  TEST_ASSERT_FALSE(down.lp.recordingClosing());
+}
+
+static void test_loop_playing() {
+  auto r = firstLoop();
+  TEST_ASSERT_TRUE(r->lp.loopPlaying(0));
+  TEST_ASSERT_FALSE(r->lp.loopPlaying(1));
+  r->toggle(R0 + BAR + 10, 0);
+  TEST_ASSERT_TRUE(r->lp.loopPlaying(0));  // pending off: still audible
+  r->go(R0 + 2 * BAR);
+  TEST_ASSERT_FALSE(r->lp.loopPlaying(0));
+}
+
 // ---------------------------------------------------------- pads / sound --
+
+static void test_pad_sound() {
+  Rig r;
+  TEST_ASSERT_EQUAL_INT(-1, r.lp.padSound(0));
+  r.down(0, 0);
+  r.sound(0);  // changing sound does not change the held pad
+  TEST_ASSERT_EQUAL_INT(0, r.lp.padSound(0));
+  r.down(0, 1);
+  TEST_ASSERT_EQUAL_INT(1, r.lp.padSound(1));
+  r.up(0, 0);
+  TEST_ASSERT_EQUAL_INT(-1, r.lp.padSound(0));
+  TEST_ASSERT_EQUAL_INT(-1, r.lp.padSound(-1));
+  TEST_ASSERT_EQUAL_INT(-1, r.lp.padSound(kNumPads));
+}
 
 static void test_live_pads_in_idle() {
   Rig r;
@@ -565,6 +607,9 @@ int main(int, char**) {
   RUN_TEST(test_toggle_ignored_before_first_loop);
   RUN_TEST(test_playhead_and_ticks_until_restart);
   RUN_TEST(test_blink_and_flash);
+  RUN_TEST(test_recording_closing_only_when_rounded_up);
+  RUN_TEST(test_loop_playing);
+  RUN_TEST(test_pad_sound);
   RUN_TEST(test_live_pads_in_idle);
   RUN_TEST(test_sound_selects_channel_1_to_8);
   RUN_TEST(test_channel_locked_while_recording);

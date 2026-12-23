@@ -68,8 +68,11 @@ class Looper {
   TrackState trackState(int track) const;
   TransportState transportState() const { return transport_; }
   bool padActive(int pad) const;
+  int padSound(int pad) const;       // sound (0-7) a held pad is playing, -1 if not held
+  bool loopPlaying(int track) const; // loop is audible: also while re-armed or pending off
+  bool recordingClosing() const { return rec_.phase == RecPhase::Closing; }  // wheel rounded up
   bool trackFlash(int track) const;  // a loop note is sounding right now
-  bool blinkPhase() const;           // beat-locked blink for Armed/Pending states
+  bool blinkPhase() const;           // beat-locked blink, for screens only (never LEDs)
   Tick masterLengthTicks() const { return master_; }
   // Position in the master cycle (0..master-1). Before a master exists:
   // ticks since the first record start (0 during count-in / idle).

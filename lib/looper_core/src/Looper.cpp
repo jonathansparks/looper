@@ -276,6 +276,15 @@ bool Looper::padActive(int pad) const {
   return pad >= 0 && pad < kNumPads && pads_[pad].down;
 }
 
+int Looper::padSound(int pad) const {
+  return padActive(pad) ? pads_[pad].channel - kFirstTrackChannel : -1;
+}
+
+bool Looper::loopPlaying(int i) const {
+  return i >= 0 && i < kNumTracks &&
+         (state_[i] == TrackState::Playing || state_[i] == TrackState::PendingOff);
+}
+
 bool Looper::trackFlash(int i) const {
   return i >= 0 && i < kNumTracks && tracks_[i].anySounding();
 }

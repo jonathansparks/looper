@@ -1,0 +1,30 @@
+#include "LedView.h"
+
+namespace looper {
+
+namespace {
+Rgb scaled(const Rgb& c, uint8_t level) {
+  return Rgb{uint8_t(c.r * level / 255), uint8_t(c.g * level / 255), uint8_t(c.b * level / 255)};
+}
+}  // namespace
+
+LedFrame computeLeds(const Looper& lp, const LedStyle& style) {
+  LedFrame f;  // all dark
+  const int selected = lp.selectedSound();
+  f.soundTower[selected] = style.soundColors[selected];
+
+  for (int i = 0; i < kNumPads; ++i) {
+    const int sound = lp.padSound(i);
+    if (sound >= 0) f.octagon[i] = style.soundColors[sound];
+  }
+
+  for (int i = 0; i < kNumTracks; ++i) {
+    if (lp.trackFlash(i))
+      f.loopTower[i] = style.soundColors[i];
+    else if (lp.loopPlaying(i))
+      f.loopTower[i] = scaled(style.soundColors[i], style.loopIdleLevel);
+  }
+  return f;
+}
+
+}  // namespace looper
