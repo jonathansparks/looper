@@ -8,7 +8,8 @@ See `CLAUDE.md` for the design and milestones.
 | Path | What |
 |---|---|
 | `lib/looper_core/` | Hardware-independent looper core (no Arduino includes): clock, tracks, length policy, metronome, state machine |
-| `src/main.cpp` | Teensy 4.1 firmware entry point (thin adapters only) |
+| `src/teensy/` | Teensy 4.1 firmware (thin adapters only) |
+| `src/sim/` | Windows desktop simulator |
 | `test/` | Unit tests (Unity), run on the PC; `test/support/` holds shared test helpers |
 
 ## Tools
