@@ -7,12 +7,12 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 ## How the instrument works
 
 - **Sound tower** (8 segments): one button cycles through 8 sounds. The selected segment lights in that sound's color.
-- **Octagon** (8 segments, one button under each): plays one of 8 notes in the selected sound. The segment lights in the sound's color for the duration of the note.
+- **Octagon** (8 segments, one button under each): plays one of 8 notes in the selected sound. The segment lights while the pad is held, in the color of the sound the pad is playing.
 - **Record button** (behind the middle circle): arms recording of the octagon performance.
 - **Middle wheel**: rotating it trips a limit switch, which stops recording and starts playback of the new loop along with all other loops.
 - **Loop tower** (8 segments): each segment flashes in the color of its loop's sound, in time with that loop's notes.
 - **8 loop toggle buttons** (behind the loop tower): turn each recorded loop on or off.
-- Record and loop on/off are quantized: the player presses anytime and the action happens at the next loop boundary. The wheel acts immediately; the new loop's length is fitted retroactively (see Looping rules). Armed/waiting states blink so the player knows the press registered.
+- Record and loop on/off are quantized: the player presses anytime and the action happens at the next loop boundary. The wheel acts immediately; the new loop's length is fitted retroactively (see Looping rules). Armed/waiting states are shown on screen only, never on the LEDs (see LED rules).
 - Planned feature: **New song**. Switch to a fresh set of 8 sounds and empty loops instantly, saving the current song.
 
 ## Architecture (decided)
@@ -43,6 +43,15 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 - Pre-roll grace: notes played up to 1/32 note (setting) before any record start land on tick 0.
 - While a slot is armed or recording, pads play and record on that slot's channel; the sound button still changes the selection, which takes effect for pads after the recording closes.
 
+## LED rules (decided)
+
+- **LEDs never show transport or record state.** Armed, Recording, closing and Pending states appear on screen only (simulator text panel, later the Pi touchscreen), and must be prominent there.
+- **Sound tower**: only the selected sound's segment is lit, solid, in its color. Never blinks.
+- **Octagon**: a segment is lit while its pad is held, in the color of the sound that pad is playing (under channel lock, the armed/recording slot's color). Dark on release.
+- **Loop tower**: a segment is lit only while its track's notes sound during playback. Empty, Stopped, Armed, Recording, closing and PendingOn are dark. PendingOff keeps flashing until the loop actually stops.
+  - Re-recording a playing slot: it keeps flashing while the old loop is still audible, then goes dark when the new recording starts.
+- A dim glow between notes for playing loops is a simulator experiment (F2), default off.
+
 ## Code structure rules
 
 - The looper logic (clock, state machine, tracks, quantization, song model) lives in a **hardware-independent C++ library** with no Arduino/Teensy includes. It must compile and run unit tests on the Windows laptop (PlatformIO `native` environment).
@@ -60,7 +69,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 1. Repo + PlatformIO project (Teensy 4.1 env + native test env). Looper core with unit tests: clock, 8 tracks, quantized record/play, loop on/off, note storage.
 2. Desktop simulator on Windows: keyboard keys stand in for buttons, on-screen LED display, MIDI out to a virtual port so a synth on the laptop plays it.
 3. Teensy firmware: buttons + limit switch + USB MIDI out. Test against Surge XT or Ableton on the laptop.
-4. NeoPixel layer: sound tower, octagon, loop tower, blink states.
+4. NeoPixel layer: sound tower, octagon, loop tower (see LED rules).
 5. Song save/load on SD and the New Song function. Also: a **"stop all / end piece"** control, and **"clear loop"** (empty a slot without re-recording it).
 6. Raspberry Pi 5 sound module + touchscreen web UI.
 7. Power: UPS on the Pi side, read-only filesystem.
