@@ -7,10 +7,10 @@ Items marked *proposed* are ideas to confirm in the milestone 3 plan, not decisi
 
 | Module | Buttons | Notes |
 |---|---|---|
-| Wheel | 9 | 8 octagon pads + the record button behind the middle circle |
+| Wheel | 8 | octagon pads |
 | Loop tower | 8 | loop toggles |
 | Sound tower | 1 | cycles through the sounds |
-| Stand | 1 limit switch | fixed to the stand that holds the wheel; does not move |
+| Stand | record button + limit switch | on the stationary base that holds the wheel, out of view; neither moves |
 
 ## Original build (for reference, from memory)
 
@@ -23,7 +23,7 @@ Items marked *proposed* are ideas to confirm in the milestone 3 plan, not decisi
 
 ## Decided
 
-- **Buttons are read by 74HC165 shift registers** in each module, not a matrix. The wheel's 9 buttons would need a 3 x 3 matrix (6 wires) plus a diode per button; the shift registers need 3 signal wires for any number of buttons, and any combination can be held.
+- **Buttons are read by 74HC165 shift registers** in each module, not a matrix. A matrix for 8 buttons needs 6 wires plus a diode per button; the shift registers need 3 signal wires for any number of buttons, and any combination can be held.
 - **All 8 pads can be played at once**, with no missed or phantom notes, and no noticeable added latency.
 - **RGBW pixels at 60 per metre**, 22 per segment, so white uses the single white LED instead of red + green + blue.
 - **One Ethernet cable per module**, about 2 feet long, carrying signals and LED power, with LED current limited in firmware.
@@ -52,11 +52,11 @@ Estimates for the wheel (176 pixels, 20 mA per color channel):
 
 ## Wiring (proposed)
 
-- Wheel: 2 x 74HC165, chained. Loop tower: 1. Sound tower: 1 (or wire its single button directly).
+- One 74HC165 each in the wheel, loop tower and sound tower (the sound tower has only one button, but using the same board and pinout everywhere is simpler).
 - Each module makes its own 3.3 V from the cable's 5 V with a small regulator (e.g. MCP1700-3302). This frees a wire for power, and keeps the chips' output safe for the Teensy.
 - The Teensy's button data inputs use internal pull-ups, so an unplugged module reads as "nothing pressed".
 - Each button gets a 10 k pull-up to 3.3 V in the module (the 74HC165 has none built in), and each chip a 100 nF capacitor.
-- The limit switch stays separate: one Teensy pin with its internal pull-up, plus ground.
+- The record button and limit switch are wired straight to the Teensy: one pin each with its internal pull-up, plus ground.
 - Debounce without delay: act on the first contact, then ignore changes for a few milliseconds.
 
 Ethernet cable, same pinout for every module. All 8 wires are used, and every signal is twisted with a steady power wire:
@@ -85,5 +85,4 @@ Ethernet cable, same pinout for every module. All 8 wires are used, and every si
 
 ## Open questions
 
-- Exact segment widths. 22 pixels at 60 per metre is 14.4 inches; a 12 inch tower segment fits about 18.
-- Where the record button sits. It was described as behind the middle circle, but the middle is open.
+- Exact segment widths. Plan on 22 pixels per segment for now, which is 14.4 inches at 60 per metre; measure before buying strips.

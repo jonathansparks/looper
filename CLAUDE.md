@@ -8,7 +8,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 - **Sound tower** (8 segments): one button cycles through 8 sounds. The selected segment lights in that sound's color.
 - **Octagon** (8 segments, one button under each): plays one of 8 notes in the selected sound. The segment lights while the pad is held, in the color of the sound the pad is playing.
-- **Record button** (behind the middle circle): arms recording of the octagon performance.
+- **Record button** (out of view on the stationary base that holds the wheel): arms recording of the octagon performance.
 - **Middle wheel**: rotating it trips a limit switch, which stops recording and starts playback of the new loop along with all other loops.
 - **Loop tower** (8 segments): each segment flashes in the color of its loop's sound, in time with that loop's notes.
 - **8 loop toggle buttons** (behind the loop tower): turn each recorded loop on or off.
@@ -78,7 +78,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 ## Open details (fill in)
 
-- NeoPixel count per segment and total: wheel 22 per segment (RGBW, 60/m), 176 total. Towers: same planned, 8 horizontal segments each (about 12 inches wide, which fits about 18; measure).
+- NeoPixel count per segment and total: wheel 22 per segment (RGBW, 60/m), 176 total. Towers: the same for now, 528 in all. Measure the segments before buying strips.
 - Pin assignments: none yet. Wiring starts from scratch; see `docs/hardware.md` for the original build, decisions (74HC165 shift registers in each module, RGBW pixels, Ethernet cables), LED power and open questions.
 - Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
 - Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors). Jonathan tried them and is happy with both for now.
