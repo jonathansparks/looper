@@ -12,6 +12,7 @@ See `CLAUDE.md` for the design and milestones.
 | `src/sim/` | Windows desktop simulator |
 | `scripts/start-synth.ps1` | Starts FluidSynth as the simulator's synth |
 | `soundfonts/` | SoundFont for FluidSynth (not in git) |
+| `docs/breadboard.md` | Breadboard wiring and first Teensy test |
 | `docs/hardware.md` | Wiring notes: original build, decisions, LED power, open questions |
 | `test/` | Unit tests (Unity), run on the PC; `test/support/` holds shared test helpers |
 
@@ -27,6 +28,7 @@ pio test -e native                 # run all unit tests on the PC
 pio test -e native -f test_looper  # run one suite
 pio run -e teensy41                # build the Teensy firmware
 pio run -e teensy41 -t upload      # build and flash (Teensy connected)
+pio run -e teensy41_breadboard -t upload  # same, buttons wired straight to pins
 ```
 
 ## Simulator

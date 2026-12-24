@@ -1,6 +1,6 @@
 # Hardware notes
 
-Status: **nothing is wired yet and no pins are assigned.** Wiring starts from scratch for this version.
+Status: **nothing is wired yet.** Wiring starts from scratch for this version. Pins are assigned in `src/teensy/Pins.h`.
 Items marked *proposed* are ideas to confirm in the milestone 3 plan, not decisions.
 
 ## Inputs
