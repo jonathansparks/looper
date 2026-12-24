@@ -52,7 +52,7 @@ void listPorts() {
 void playScale(WinMidiOut& midi) {
   const looper::SongSettings s;
   for (uint8_t ch = 1; ch <= looper::kNumTracks; ++ch) {
-    std::printf("channel %d: %s\n", ch, kSounds[ch - 1].name);
+    std::printf("channel %d: %s\n", ch, looper::kSounds[ch - 1].name);
     midi.noteOn(s.metronome.channel, s.metronome.accentNote, s.metronome.accentVelocity);
     for (uint8_t note : s.padNotes) {
       midi.noteOn(ch, note, 100);
@@ -241,7 +241,7 @@ int main(int argc, char** argv) {
     std::printf("No MIDI port matching \"%s\": running silently.\n", opt.port.c_str());
     listPorts();
   }
-  for (uint8_t ch = 1; ch <= looper::kNumTracks; ++ch) midi.programChange(ch, kSounds[ch - 1].program);
+  for (uint8_t ch = 1; ch <= looper::kNumTracks; ++ch) midi.programChange(ch, looper::kSounds[ch - 1].program);
   if (opt.scale) {
     playScale(midi);
     return 0;

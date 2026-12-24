@@ -1,5 +1,7 @@
 #include "Engine.h"
 
+#include "Sounds.h"
+
 #include <windows.h>
 #include <mmsystem.h>
 
@@ -91,7 +93,13 @@ void Engine::apply(const Input& in, uint64_t now) {
   looper_.update(t);  // events due before the key press
   scheduled_ = false;
   switch (in.type) {
-    case Input::Sound:   looper_.pressSound(t); break;
+    case Input::Sound: {
+      looper_.pressSound(t);
+      // Again on every selection, in case the synth was started late.
+      const int i = looper_.selectedSound();
+      out_.programChange(uint8_t(kFirstTrackChannel + i), kSounds[i].program);
+      break;
+    }
     case Input::PadDown: looper_.padDown(t, in.index); break;
     case Input::PadUp:   looper_.padUp(t, in.index); break;
     case Input::Wheel:   looper_.wheelTrip(t); break;
