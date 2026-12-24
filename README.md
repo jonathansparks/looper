@@ -12,6 +12,7 @@ See `CLAUDE.md` for the design and milestones.
 | `src/sim/` | Windows desktop simulator |
 | `scripts/start-synth.ps1` | Starts FluidSynth as the simulator's synth |
 | `soundfonts/` | SoundFont for FluidSynth (not in git) |
+| `docs/hardware.md` | Wiring notes: original build, requirements, proposed scheme |
 | `test/` | Unit tests (Unity), run on the PC; `test/support/` holds shared test helpers |
 
 ## Tools

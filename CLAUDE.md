@@ -51,7 +51,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 - **Octagon**: a segment is lit while its pad is held, in the color of the sound that pad is playing (under channel lock, the armed/recording slot's color). Dark on release.
 - **Loop tower**: a segment is lit only while its track's notes sound during playback. Empty, Stopped, Armed, Recording, closing and PendingOn are dark. PendingOff keeps flashing until the loop actually stops.
   - Re-recording a playing slot: it keeps flashing while the old loop is still audible, then goes dark when the new recording starts.
-- A dim glow between notes for playing loops is a simulator experiment (F2), default off.
+- A dim glow between notes for playing loops is a simulator experiment (F2). Off for now, also on the real instrument.
 
 ## Code structure rules
 
@@ -78,6 +78,6 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 ## Open details (fill in)
 
 - NeoPixel count per segment and total:
-- Pin assignments:
+- Pin assignments: none yet. Wiring starts from scratch; see `docs/hardware.md` for the original build, requirements (one Ethernet cable per module, all 8 pads at once) and the proposed shift-register scheme. Confirm it in the milestone 3 plan.
 - Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
-- Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors).
+- Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors). Jonathan tried them and is happy with both for now.
