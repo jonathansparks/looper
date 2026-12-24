@@ -47,7 +47,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 ## LED rules (decided)
 
 - **LEDs never show transport or record state.** Armed, Recording, closing and Pending states appear on screen only (simulator text panel, later the Pi touchscreen), and must be prominent there.
-- **One exception, the white flash**: when the wheel trip sets a loop (ends a recording), all 8 octagon segments flash white for a fraction of a second. Never on the towers, and not when the wheel trips with nothing recording. Not implemented yet.
+- **One exception, the white flash**: when the wheel trip sets a loop (ends a recording), all 8 octagon segments flash white for a fraction of a second. Never on the towers, and not when the wheel trips with nothing recording. `LedStyle.flashMs`, 250 ms to start.
 - **Sound tower**: only the selected sound's segment is lit, solid, in its color. Never blinks.
 - **Octagon**: a segment is lit while its pad is held, in the color of the sound that pad is playing (under channel lock, the armed/recording slot's color). Dark on release.
 - **Loop tower**: a segment is lit only while its track's notes sound during playback. Empty, Stopped, Armed, Recording, closing and PendingOn are dark. PendingOff keeps flashing until the loop actually stops.

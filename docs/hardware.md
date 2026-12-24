@@ -70,7 +70,6 @@ Ethernet cable, same pinout for every module. All 8 wires are used, and every si
 
 - **One NeoPixel data output per module, sent in parallel.** RGBW sends 32 bits per pixel, so 176 pixels take about 7 ms. One line for all 528 would take about 21 ms.
 - Library: OctoWS2811 1.5 and WS2812Serial both have RGBW modes (checked in the installed source). Choose in milestone 4.
-- `LedView` computes RGB today; it needs a white channel for the flash.
 - NeoPixel data: 74AHCT125 level shifter at the Teensy end and a resistor of about 300-500 ohm in series. Put a large capacitor (about 1000 uF) across 5 V in each module.
 
 ## Mechanical

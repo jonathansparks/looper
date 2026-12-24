@@ -96,11 +96,11 @@ static void test_octagon_follows_the_held_pad() {
 
 static void test_octagon_shows_slot_color_under_channel_lock() {
   Rig r;
-  r.firstLoop();
-  r.sound(R0 + BAR + 10);   // select sound 1
-  r.record(R0 + BAR + 20);  // arm slot 1
-  r.sound(R0 + BAR + 30);   // select sound 2: pads stay locked to slot 1
-  r.down(R0 + BAR + 40, 3);
+  r.firstLoop();  // the white flash lasts 48 ticks after this
+  r.sound(R0 + BAR + 110);   // select sound 1
+  r.record(R0 + BAR + 120);  // arm slot 1
+  r.sound(R0 + BAR + 130);   // select sound 2: pads stay locked to slot 1
+  r.down(R0 + BAR + 140, 3);
   TEST_ASSERT_EQUAL_INT(2, r.lp.selectedSound());
   checkPad(r, 3, 1);
 }
@@ -163,6 +163,66 @@ static void test_rearmed_slot_flashes_until_recording_starts() {
   checkLoop(r, 0, false);
 }
 
+static const Rgb WHITE{0, 0, 0, 255};
+static void checkFlash(const Rig& r, bool on) {
+  checkSoundTower(r);  // the towers never flash
+  for (int i = 0; i < kNumPads; ++i) TEST_ASSERT_EQUAL(on, r.leds().octagon[i] == WHITE);
+  for (int i = 0; i < kNumTracks; ++i) TEST_ASSERT_FALSE(r.leds().loopTower[i] == WHITE);
+}
+
+// 250 ms at 120 BPM and 96 PPQN = 48 ticks.
+static void test_white_flash_on_wheel() {
+  Rig r;
+  r.record(0);
+  r.go(R0 + BAR + 20 - 1);
+  checkFlash(r, false);
+  r.wheel(R0 + BAR + 20);  // late wheel: loop closes now
+  checkFlash(r, true);
+  r.go(R0 + BAR + 20 + 47);
+  checkFlash(r, true);
+  r.go(R0 + BAR + 20 + 49);
+  checkFlash(r, false);
+}
+
+static void test_white_flash_starts_at_an_early_wheel() {
+  Rig r;
+  r.record(0);
+  r.wheel(R0 + BAR - 100);  // rounded up: recording is still open
+  TEST_ASSERT_TRUE(r.lp.recordingClosing());
+  checkFlash(r, true);
+  r.wheel(R0 + BAR - 60);  // second trip does not extend the flash
+  r.go(R0 + BAR - 100 + 49);
+  checkFlash(r, false);
+  r.go(R0 + BAR);  // the actual close does not flash again
+  checkFlash(r, false);
+}
+
+static void test_no_flash_without_a_wheel_set_loop() {
+  Rig idle;
+  idle.wheel(10);
+  checkFlash(idle, false);
+
+  Rig r;
+  r.firstLoop();
+  r.go(R0 + 2 * BAR);
+  r.wheel(R0 + 2 * BAR + 10);  // nothing recording
+  checkFlash(r, false);
+
+  Rig full;
+  full.record(0);
+  full.go(R0 + 16 * BAR + 1);  // closes by itself at the maximum length
+  TEST_ASSERT_EQUAL(TrackState::Playing, full.lp.trackState(0));
+  checkFlash(full, false);
+}
+
+static void test_new_song_ends_flash() {
+  Rig r;
+  r.firstLoop();
+  checkFlash(r, true);
+  r.lp.newSong(Rig::us(R0 + BAR + 5), SongSettings{});
+  checkFlash(r, false);
+}
+
 static void test_dim_glow_only_for_playing_loops() {
   LedStyle glow;
   glow.loopIdleLevel = 51;  // 20%
@@ -190,6 +250,10 @@ int main(int, char**) {
   RUN_TEST(test_loop_tower_flashes_on_notes);
   RUN_TEST(test_pending_off_flashes_until_it_stops);
   RUN_TEST(test_rearmed_slot_flashes_until_recording_starts);
+  RUN_TEST(test_white_flash_on_wheel);
+  RUN_TEST(test_white_flash_starts_at_an_early_wheel);
+  RUN_TEST(test_no_flash_without_a_wheel_set_loop);
+  RUN_TEST(test_new_song_ends_flash);
   RUN_TEST(test_dim_glow_only_for_playing_loops);
   return UNITY_END();
 }

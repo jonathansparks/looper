@@ -70,6 +70,8 @@ class Looper {
   bool padActive(int pad) const;
   int padSound(int pad) const;       // sound (0-7) a held pad is playing, -1 if not held
   bool loopPlaying(int track) const; // loop is audible: also while re-armed or pending off
+  // True for durationUs after a wheel trip that set a loop (the white flash).
+  bool wheelFlash(uint32_t durationUs) const;
   bool recordingClosing() const { return rec_.phase == RecPhase::Closing; }  // wheel rounded up
   bool trackFlash(int track) const;  // a loop note is sounding right now
   bool blinkPhase() const;           // beat-locked blink, for screens only (never LEDs)
@@ -132,6 +134,8 @@ class Looper {
   Tick           master_       = 0;
   Tick           masterAnchor_ = 0;
   int            selected_     = 0;
+  bool           wheelSet_     = false;  // the wheel has set a loop in this song...
+  uint64_t       wheelSetUs_   = 0;      // ...at this clock time
 };
 
 }  // namespace looper

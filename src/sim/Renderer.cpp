@@ -58,7 +58,12 @@ void text(SDL_Renderer* r, float x, float y, float scale, const Rgb& c, const ch
 bool isDark(const Rgb& c) { return c == Rgb{}; }
 
 // An unlit LED is drawn dark gray so the segment stays visible.
-Rgb shown(const Rgb& led) { return isDark(led) ? kDarkLed : led; }
+// The white LED is added to the colors, since a screen has no fourth channel.
+Rgb shown(const Rgb& led) {
+  if (isDark(led)) return kDarkLed;
+  const auto add = [&](uint8_t c) { return uint8_t(c + led.w > 255 ? 255 : c + led.w); };
+  return Rgb{add(led.r), add(led.g), add(led.b)};
+}
 
 void box(SDL_Renderer* r, float x, float y, float w, float h, const Rgb& c) {
   const SDL_FRect rect{x, y, w, h};

@@ -200,7 +200,10 @@ void Looper::pressRecord(uint32_t nowUs) {
 
 void Looper::wheelTrip(uint32_t nowUs) {
   advance(nowUs);
-  if (rec_.phase == RecPhase::Recording) applyWheel(processed_);
+  if (rec_.phase != RecPhase::Recording) return;
+  wheelSet_ = true;
+  wheelSetUs_ = clock_.elapsedUs();
+  applyWheel(processed_);
 }
 
 void Looper::toggleLoop(uint32_t nowUs, int i) {
@@ -225,6 +228,7 @@ void Looper::stopTransport() {
   transport_ = TransportState::Idle;
   rec_ = Recording{};
   processed_ = -1;
+  wheelSet_ = false;
   for (auto& p : pads_) {
     p.downTick = p.upTick = kNoTick;
     p.recOpen = false;
@@ -287,6 +291,10 @@ bool Looper::loopPlaying(int i) const {
 
 bool Looper::trackFlash(int i) const {
   return i >= 0 && i < kNumTracks && tracks_[i].anySounding();
+}
+
+bool Looper::wheelFlash(uint32_t durationUs) const {
+  return wheelSet_ && clock_.elapsedUs() - wheelSetUs_ < durationUs;
 }
 
 bool Looper::blinkPhase() const {

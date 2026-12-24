@@ -7,16 +7,18 @@
 //  - Sound tower: only the selected sound, solid.
 //  - Octagon: lit while the pad is held, in the color of the sound it plays.
 //  - Loop tower: lit only while a loop note is sounding.
+//  - White flash: all octagon segments, briefly, when the wheel sets a loop.
 
 #include "Looper.h"
 
 namespace looper {
 
+// RGBW pixel color; w is the separate white LED.
 struct Rgb {
-  uint8_t r = 0, g = 0, b = 0;
+  uint8_t r = 0, g = 0, b = 0, w = 0;
 };
 inline bool operator==(const Rgb& a, const Rgb& b) {
-  return a.r == b.r && a.g == b.g && a.b == b.b;
+  return a.r == b.r && a.g == b.g && a.b == b.b && a.w == b.w;
 }
 
 struct LedStyle {
@@ -25,6 +27,7 @@ struct LedStyle {
       {255, 0, 0},   {255, 110, 0}, {255, 220, 0}, {0, 220, 0},
       {0, 220, 220}, {0, 70, 255},  {140, 0, 255}, {255, 60, 150},
   };
+  uint16_t flashMs = 250;  // white flash when the wheel sets a loop
   // Experiment: brightness (0-255) of a playing loop between its notes.
   uint8_t loopIdleLevel = 0;
 };
