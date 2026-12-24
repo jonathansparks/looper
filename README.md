@@ -59,4 +59,17 @@ pio run -e sim                                                     # build
 `--log` prints every MIDI event with its timing; `--play <file>` replays timed keys; `--help` lists all options.
 If the sound stops for good, check the LoopBe1 tray icon: it mutes itself when it detects a MIDI feedback loop.
 
+### Audio delay
+
+Which output the synth plays through matters more than any setting. Measured on the
+development laptop, from MIDI note to Windows' audio output (keyboard and output hardware not included):
+
+| Output | Delay |
+|---|---|
+| Built-in Realtek speakers | about 155 ms (unplayable) |
+| USB audio adapter (C-Media) | about 36-39 ms (playable) |
+| LG monitor (NVIDIA audio) | about 32-34 ms |
+
+The simulator and LoopBe1 together add under 2 ms. Don't judge feel on the built-in speakers or on Bluetooth.
+
 In VS Code, the PlatformIO sidebar has the same actions under *native*, *sim* and *teensy41*.

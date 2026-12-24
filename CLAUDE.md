@@ -25,6 +25,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
   - Optional 5-pin DIN MIDI out for external synths (secondary; too slow for all 8 loops at once).
 - **Sound module + touchscreen UI** (later stage): Raspberry Pi 5 receiving USB MIDI, running a synth (candidates: FluidSynth, sfizz, Surge XT), plus a local web UI in kiosk mode. During development the Windows laptop plays this role: FluidSynth + a GM SoundFont, fed through the LoopBe1 virtual MIDI port (Surge XT plays only one patch for all channels).
   - Audio needs a **4-output USB audio interface**: outputs 1-2 = mix + click to the performer (headphones/in-ear), outputs 3-4 = mix without click to the house.
+  - Latency target: about 10 ms or less from button press to sound. Measure the Pi + audio interface early in milestone 6, before building on them.
   - The metronome is plain MIDI from the Teensy on its own channel (default 10); the Pi routes it to the performer outputs only.
 - **Song settings** (tempo, time signature, metronome, loop-length policy) are per-song runtime values (`SongSettings`), edited on the Pi touchscreen and sent to the Teensy over USB serial. Changing them never requires reflashing. They are saved with the song (milestone 5).
 - The instrument must remain usable as a class-compliant MIDI controller/looper with any computer running Ableton.
@@ -66,9 +67,9 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 ## Milestones
 
-1. Repo + PlatformIO project (Teensy 4.1 env + native test env). Looper core with unit tests: clock, 8 tracks, quantized record/play, loop on/off, note storage.
-2. Desktop simulator on Windows: keyboard keys stand in for buttons, on-screen LED display, MIDI out to a virtual port so a synth on the laptop plays it.
-3. Teensy firmware: buttons + limit switch + USB MIDI out. Test against Surge XT or Ableton on the laptop.
+1. **Done.** Repo + PlatformIO project (Teensy 4.1 env + native test env). Looper core with unit tests: clock, 8 tracks, quantized record/play, loop on/off, note storage.
+2. **Done.** Desktop simulator on Windows: keyboard keys stand in for buttons, on-screen LED display, MIDI out to a virtual port so a synth on the laptop plays it.
+3. Teensy firmware: buttons + limit switch + USB MIDI out. Test on the laptop with FluidSynth or Ableton, through a low-latency output such as the USB audio adapter: the built-in Realtek speakers add about 150 ms (see README).
 4. NeoPixel layer: sound tower, octagon, loop tower (see LED rules).
 5. Song save/load on SD and the New Song function. Also: a **"stop all / end piece"** control, and **"clear loop"** (empty a slot without re-recording it).
 6. Raspberry Pi 5 sound module + touchscreen web UI.

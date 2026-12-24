@@ -3,12 +3,15 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\start-synth.ps1
 #
-# Crackling audio? Raise -PeriodSize (e.g. 256): more latency, more safety.
-# Wrong speakers?  -AudioDevice "Speakers (Realtek(R) Audio)"
+# Sound goes to the Windows default output. Use a USB audio adapter or similar:
+# the laptop's Realtek speakers add about 150 ms (see README).
+# Another output?  -AudioDevice "LG ULTRAGEAR (NVIDIA High Definition Audio)"
+#                  (names: fluidsynth -o help, look for audio.wasapi.device)
+# Crackling audio? Raise the buffer: -PeriodSize 128 -Periods 3
 param(
   [string]$Port = 'LoopBe',
-  [int]$PeriodSize = 128,
-  [int]$Periods = 3,
+  [int]$PeriodSize = 64,
+  [int]$Periods = 2,
   [int]$SampleRate = 48000,  # match the Windows output device
   [double]$Gain = 0.6,
   [string]$AudioDevice = 'default'
