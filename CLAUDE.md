@@ -47,6 +47,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 ## LED rules (decided)
 
 - **LEDs never show transport or record state.** Armed, Recording, closing and Pending states appear on screen only (simulator text panel, later the Pi touchscreen), and must be prominent there.
+- **One exception, the white flash**: when the wheel trip sets a loop (ends a recording), all 8 octagon segments flash white for a fraction of a second. Never on the towers, and not when the wheel trips with nothing recording. Not implemented yet.
 - **Sound tower**: only the selected sound's segment is lit, solid, in its color. Never blinks.
 - **Octagon**: a segment is lit while its pad is held, in the color of the sound that pad is playing (under channel lock, the armed/recording slot's color). Dark on release.
 - **Loop tower**: a segment is lit only while its track's notes sound during playback. Empty, Stopped, Armed, Recording, closing and PendingOn are dark. PendingOff keeps flashing until the loop actually stops.
@@ -77,7 +78,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 ## Open details (fill in)
 
-- NeoPixel count per segment and total: wheel 22 per segment (RGBW, 60/m), 176 total. Towers: to confirm.
+- NeoPixel count per segment and total: wheel 22 per segment (RGBW, 60/m), 176 total. Towers: same planned, 8 horizontal segments each (about 12 inches wide, which fits about 18; measure).
 - Pin assignments: none yet. Wiring starts from scratch; see `docs/hardware.md` for the original build, decisions (74HC165 shift registers in each module, RGBW pixels, Ethernet cables), LED power and open questions.
 - Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
 - Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors). Jonathan tried them and is happy with both for now.
