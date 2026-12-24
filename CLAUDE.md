@@ -77,7 +77,7 @@ The developer (Jonathan) is experienced with Arduino, fabrication and electronic
 
 ## Open details (fill in)
 
-- NeoPixel count per segment and total:
-- Pin assignments: none yet. Wiring starts from scratch; see `docs/hardware.md` for the original build, requirements (one Ethernet cable per module, all 8 pads at once) and the proposed shift-register scheme. Confirm it in the milestone 3 plan.
+- NeoPixel count per segment and total: wheel 22 per segment (RGBW, 60/m), 176 total. Towers: to confirm.
+- Pin assignments: none yet. Wiring starts from scratch; see `docs/hardware.md` for the original build, decisions (74HC165 shift registers in each module, RGBW pixels, Ethernet cables), LED power and open questions.
 - Default tempo / loop length: 120 BPM, 4/4, 1-bar count-in, click on MIDI channel 10 (continues after the first loop by default). Loop length is set by the first loop (nearest bar at the wheel, max 16 bars); later loops are 0.5/1/2/3/4x of it. All per-song settings.
 - Sound and color assignments for the 8 sounds: placeholders in `src/sim/Sounds.h` (GM programs) and `LedStyle` in `LedView.h` (colors). Jonathan tried them and is happy with both for now.
